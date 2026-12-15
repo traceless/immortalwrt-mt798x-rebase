@@ -9,3 +9,4 @@ src-git istore https://github.com/linkease/istore;main
 src-git vantage https://github.com/anothaDev/luci-theme-vantage.git;main
 src-git maofan https://github.com/huladabang/luci-theme-maofan.git;main
 src-git wgmanager https://github.com/traceless/luci-app-wgmanager.git;main
+src-git lumen https://github.com/traceless/luci-app-lumen.git;master
