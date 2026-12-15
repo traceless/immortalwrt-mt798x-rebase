@@ -73,4 +73,7 @@ start_service() {
 	local tcpcca
 	config_get "tcpcca" "config" "tcpcca" "cubic"
 	sysctl -w net.ipv4.tcp_congestion_control="$tcpcca" >"/dev/null"
+
+	# 让 HNAT 的 WAN 绑定跟随真实上行（蜂窝/USB 模组等场景）
+	[ -x /usr/libexec/turboacc-hnat-wan ] && /usr/libexec/turboacc-hnat-wan >"/dev/null" 2>&1
 }

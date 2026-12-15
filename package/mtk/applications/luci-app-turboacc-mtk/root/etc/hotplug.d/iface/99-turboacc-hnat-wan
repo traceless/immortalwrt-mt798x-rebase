@@ -1,0 +1,5 @@
+#!/bin/sh
+# 接口 up 后重算 HNAT 的 WAN 绑定（真实逻辑见 /usr/libexec/turboacc-hnat-wan）
+
+[ "$ACTION" = "ifup" ] || exit 0
+[ -x /usr/libexec/turboacc-hnat-wan ] && /usr/libexec/turboacc-hnat-wan

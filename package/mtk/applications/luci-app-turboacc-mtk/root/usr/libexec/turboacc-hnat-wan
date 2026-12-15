@@ -1,0 +1,29 @@
+#!/bin/sh
+# 让 MTK HNAT 的 WAN 绑定跟随真实上行：
+#   蜂窝/USB 上行（usb*、wwan*）需显式改写绑定；
+#   以太网、PPPoE 上行则回退到 DTS 的 mtketh-wan（物理 WAN 口）。
+# 由 /etc/init.d/turboacc 与 /etc/hotplug.d/iface/99-turboacc-hnat-wan 调用。
+
+[ "$(uci -q get turboacc.config.fastpath)" = "mediatek_hnat" ] || exit 0
+
+hnat_if="/sys/kernel/debug/hnat/hnat_wan_if"
+mountpoint -q /sys/kernel/debug || mount -t debugfs none /sys/kernel/debug 2>/dev/null
+[ -w "$hnat_if" ] || exit 0
+
+# DTS 默认 WAN（mtketh-wan），非蜂窝上行时回退到它
+dt_node="$(find /sys/firmware/devicetree -name mtketh-wan 2>/dev/null | head -n 1)"
+dt_wan=""
+[ -n "$dt_node" ] && dt_wan="$(cat "$dt_node")"
+[ -n "$dt_wan" ] || dt_wan="eth1"
+
+dev="$(ip route show default 2>/dev/null | awk '/^default/ {print $5; exit}')"
+
+case "$dev" in
+	usb*|wwan*) target="$dev" ;;	# 蜂窝/USB 上行
+	*) target="$dt_wan" ;;		# 以太网 / PPPoE：用物理 WAN 口
+esac
+
+[ -e "/sys/class/net/$target" ] || exit 0
+
+cur="$(sed -n 1p "$hnat_if" 2>/dev/null)"
+[ "$cur" = "$target" ] || echo "$target" > "$hnat_if"
