@@ -58,9 +58,10 @@ const methods = {
 				fptype = 'Shortcut-FE CM';
 			} else if (stat('/sys/kernel/debug/hnat')?.type === 'directory') {
 				let hnat_toggle = read_trimmed('/sys/kernel/debug/hnat/hook_toggle');
-				if (hnat_toggle === 'enabled') {
+				if (hnat_toggle === 'enabled')
 					fptype = 'MediaTek HNAT';
-				}
+				else
+					fptype = 'MediaTek HNAT / Offloading disabled';
 			}
 
 			return { type: fptype };

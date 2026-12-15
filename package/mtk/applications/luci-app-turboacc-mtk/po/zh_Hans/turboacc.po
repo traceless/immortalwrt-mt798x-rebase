@@ -171,3 +171,24 @@ msgstr "HNAT PPE数量"
 
 msgid "Bind Entries"
 msgstr "已绑定连接数"
+
+msgid "Enable HNAT hook"
+msgstr "启用 HNAT Hook"
+
+msgid "Disable it to stop HNAT offloading on all interfaces while keeping the module loaded."
+msgstr "关闭后将停用所有接口的 HNAT 硬件加速（内核模块仍保持加载）。"
+
+msgid "Enable Full Cone NAT (NAT1) for IPv4. Applied to firewall NAT zones."
+msgstr "为 IPv4 启用全锥形 NAT（NAT1），作用于防火墙 NAT 区域。"
+
+msgid "Full Cone NAT (IPv6)"
+msgstr "全锥形 NAT（IPv6）"
+
+msgid "Enable Full Cone NAT for IPv6. Applied to firewall NAT zones."
+msgstr "为 IPv6 启用全锥形 NAT，作用于防火墙 NAT 区域。"
+
+msgid "PPE number"
+msgstr "PPE 数量"
+
+msgid "Offloading disabled"
+msgstr "硬件分载已禁用"

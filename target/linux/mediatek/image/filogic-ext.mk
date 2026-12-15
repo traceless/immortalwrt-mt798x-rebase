@@ -42,6 +42,9 @@ define Device/cmcc_xr30-nand-mtkuboot
   DEVICE_DTS_DIR := ../dts-ext
   DEVICE_PACKAGES := kmod-usb3 automount
   SUPPORTED_DEVICES := cmcc,xr30-mtkuboot
+  # 运行态 board_name 来自 DTS compatible（cmcc,xr30-mtkuboot），
+  # sysupgrade tar 的目录名必须与之一致，否则 nand_do_platform_check 报 invalid sysupgrade file
+  BOARD_NAME := cmcc_xr30-mtkuboot
   UBINIZE_OPTS := -E 5
   BLOCKSIZE := 128k
   PAGESIZE := 2048

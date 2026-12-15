@@ -29,6 +29,7 @@ fi
 
 case "$(uci -q get "turboacc.config.fastpath")" in
 mediatek_hnat)
+	set_default fastpath_mh_eth_hnat 1
 	set_default fastpath_mh_bind_rate 30
 	set_default fastpath_mh_update_nfct 0
 	;;

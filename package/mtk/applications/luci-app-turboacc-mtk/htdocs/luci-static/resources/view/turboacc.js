@@ -56,21 +56,56 @@ function renderStatusItem(stat) {
 		return E('em', { 'style': 'color:red; font-weight:bold' }, _('Disabled'));
 	}
 
-	return E('em', { 'style': 'color:green; font-weight:bold' }, stat.type);
+	let parts = stat.type.split(' / ');
+	let nodes = [ E('em', { 'style': 'color:green; font-weight:bold' }, _(parts[0])) ];
+
+	for (let i = 1; i < parts.length; i++)
+		nodes.push(E('em', {}, ' / '),
+			E('em', { 'style': 'color:red; font-weight:bold' }, _(parts[i])));
+
+	return E('span', {}, nodes);
+}
+
+function firewallDefaults() {
+	let sections = uci.sections('firewall', 'defaults') || [];
+	return sections.length ? sections[0] : null;
+}
+
+function bindFirewallOption(o, name) {
+	o.default = o.disabled;
+	o.rmempty = false;
+
+	o.cfgvalue = function() {
+		let s = firewallDefaults();
+		return s ? (s[name] || '0') : '0';
+	};
+
+	o.write = function(section_id, value) {
+		let s = firewallDefaults();
+		if (s)
+			uci.set('firewall', s['.name'], name, value);
+	};
+
+	o.remove = function() {
+		let s = firewallDefaults();
+		if (s)
+			uci.unset('firewall', s['.name'], name);
+	};
 }
 
 return view.extend({
 	load: function() {
 		return Promise.all([
 			uci.load('turboacc'),
+			uci.load('firewall'),
 			L.resolveDefault(callSystemFeatures(), {}),
 			L.resolveDefault(callMTKPPEStat(), {})
 		]);
 	},
 
 	render: function(data) {
-		let features = data[1];
-		let ppe_stats = data[2];
+		let features = data[2];
+		let ppe_stats = data[3];
 
 		/* only check ppe when mtk_hnat is enabled */
 		let current_fastpath = uci.get('turboacc', 'config', 'fastpath');
@@ -103,6 +138,12 @@ return view.extend({
 			/* PPE Stats */
 			if (has_ppe) {
 				let ppe_num = parseInt(ppe_stats['PPE num']);
+
+				table_rows.push(E('tr', {}, [
+					E('td', { 'class': 'tdLeft' }, _('PPE number')),
+					E('td', {}, String(ppe_num))
+				]));
+
 				for (let i = 0; i < ppe_num; i++) {
 					let ppe_key = 'PPE' + i;
 					if (ppe_stats[ppe_key]) {
@@ -209,19 +250,35 @@ return view.extend({
 			o.depends('fastpath', 'fast_classifier');
 		}
 
+		o = s.option(form.Flag, 'fastpath_mh_eth_hnat', _('Enable HNAT hook'),
+			_('Disable it to stop HNAT offloading on all interfaces while keeping the module loaded.'));
+		o.default = o.enabled;
+		o.rmempty = false;
+		o.depends('fastpath', 'mediatek_hnat');
+
 		o = s.option(form.Value, 'fastpath_mh_bind_rate', _('HNAT bind rate threshold (pps)'),
 			_('The smaller the threshold, the easier it is for the connection to be accelerated.'));
 		o.optional = true;
 		o.datatype = 'range(1,30)';
 		o.placeholder = 30;
 		o.default = 30;
-		o.depends('fastpath', 'mediatek_hnat');
+		o.depends({ fastpath: 'mediatek_hnat', fastpath_mh_eth_hnat: '1' });
 
 		o = s.option(form.Flag, 'fastpath_mh_update_nfct', _('Enable HNAT counter update'),
 		_('Update HNAT counter to nf_conntrack. May impact performance.'));
 		o.default = o.disabled;
 		o.rmempty = false;
-		o.depends('fastpath', 'mediatek_hnat');
+		o.depends({ fastpath: 'mediatek_hnat', fastpath_mh_eth_hnat: '1' });
+
+		o = s.option(form.Flag, 'fullcone', _('Full Cone NAT'),
+			_('Enable Full Cone NAT (NAT1) for IPv4. Applied to firewall NAT zones.'));
+		bindFirewallOption(o, 'fullcone');
+
+		if (features.hasIPV6) {
+			o = s.option(form.Flag, 'fullcone6', _('Full Cone NAT (IPv6)'),
+				_('Enable Full Cone NAT for IPv6. Applied to firewall NAT zones.'));
+			bindFirewallOption(o, 'fullcone6');
+		}
 
 		o = s.option(form.ListValue, 'tcpcca', _('TCP CCA'),
 			_('TCP congestion control algorithm.'));

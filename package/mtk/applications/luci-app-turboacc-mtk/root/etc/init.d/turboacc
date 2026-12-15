@@ -52,15 +52,20 @@ start_service() {
 		local hnat_path="/sys/kernel/debug/hnat"
 		# only set hnat settings when directory exists
 		if [ -d "$hnat_path" ]; then
-			echo "1" > "$hnat_path/hook_toggle"
+			local fastpath_mh_eth_hnat
+			# ethernet hnat hook switch
+			config_get_bool "fastpath_mh_eth_hnat" "config" "fastpath_mh_eth_hnat" "1"
+			echo "$fastpath_mh_eth_hnat" > "$hnat_path/hook_toggle"
 
-			local fastpath_mh_bind_rate fastpath_mh_update_nfct
-			# hnat bind rate
-			config_get "fastpath_mh_bind_rate" "config" "fastpath_mh_bind_rate" "30"
-			echo "1 $fastpath_mh_bind_rate" > "$hnat_path/hnat_setting"
-			# update hnat counter to nf_conntrack or not
-			config_get "fastpath_mh_update_nfct" "config" "fastpath_mh_update_nfct" "0"
-			echo "7 $fastpath_mh_update_nfct" > "$hnat_path/hnat_setting"
+			if [ "$fastpath_mh_eth_hnat" -eq "1" ]; then
+				local fastpath_mh_bind_rate fastpath_mh_update_nfct
+				# hnat bind rate
+				config_get "fastpath_mh_bind_rate" "config" "fastpath_mh_bind_rate" "30"
+				echo "1 $fastpath_mh_bind_rate" > "$hnat_path/hnat_setting"
+				# update hnat counter to nf_conntrack or not
+				config_get "fastpath_mh_update_nfct" "config" "fastpath_mh_update_nfct" "0"
+				echo "7 $fastpath_mh_update_nfct" > "$hnat_path/hnat_setting"
+			fi
 		fi
 		;;
 	esac
