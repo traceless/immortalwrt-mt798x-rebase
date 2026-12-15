@@ -6,7 +6,6 @@ src-git video https://github.com/openwrt/video.git;openwrt-25.12
 src-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git;main
 src-git passwall2 https://github.com/Openwrt-Passwall/openwrt-passwall2.git;main
 src-git istore https://github.com/linkease/istore;main
-src-git nas_packages https://github.com/linkease/nas-packages.git;quickstart-0928
-src-git nas_packages_luci https://github.com/linkease/nas-packages-luci.git;quickstart-0928
 src-git vantage https://github.com/anothaDev/luci-theme-vantage.git;main
 src-git maofan https://github.com/huladabang/luci-theme-maofan.git;main
+src-git wgmanager https://github.com/traceless/luci-app-wgmanager.git;main
