@@ -192,3 +192,12 @@ msgstr "PPE 数量"
 
 msgid "Offloading disabled"
 msgstr "硬件分载已禁用"
+
+msgid "HNAT WAN device"
+msgstr "HNAT 绑定设备"
+
+msgid "Not bound"
+msgstr "未绑定"
+
+msgid "no carrier"
+msgstr "无载波"

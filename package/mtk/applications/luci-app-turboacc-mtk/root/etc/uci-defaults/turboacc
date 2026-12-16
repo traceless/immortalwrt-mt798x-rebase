@@ -47,6 +47,9 @@ set_default tcpcca cubic
 
 uci -q commit "turboacc"
 
+# HNAT WAN 绑定看门狗（USB/蜂窝上行场景）
+[ -x /etc/init.d/turboacc-hnat-wan ] && /etc/init.d/turboacc-hnat-wan enable
+
 uci -q batch <<-EOF >"/dev/null"
 	delete ucitrack.@turboacc[-1]
 	add ucitrack turboacc

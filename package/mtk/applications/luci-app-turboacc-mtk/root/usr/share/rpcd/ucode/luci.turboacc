@@ -64,7 +64,21 @@ const methods = {
 					fptype = 'MediaTek HNAT / Offloading disabled';
 			}
 
-			return { type: fptype };
+			let hnat_wan = null, hnat_wan_up = false;
+
+			if (fptype != null && index(fptype, 'MediaTek HNAT') == 0) {
+				let raw = readfile('/sys/kernel/debug/hnat/hnat_wan_if');
+				if (raw) {
+					let line = trim(split(raw, '\n')[0]);
+					if (length(line))
+						hnat_wan = line;
+				}
+
+				if (hnat_wan)
+					hnat_wan_up = (read_trimmed(`/sys/class/net/${hnat_wan}/carrier`) === '1');
+			}
+
+			return { type: fptype, wan: hnat_wan, wan_up: hnat_wan_up };
 		}
 	},
 

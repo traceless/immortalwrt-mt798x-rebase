@@ -1,0 +1,16 @@
+#!/bin/sh /etc/rc.common
+# HNAT WAN 绑定看门狗：USB 模组重播/重枚举后绑定可能漂移，定期校验并纠正
+
+START=99
+STOP=10
+
+USE_PROCD=1
+
+start_service() {
+	[ -x /usr/libexec/turboacc-hnat-wan ] || return 0
+
+	procd_open_instance
+	procd_set_param command /usr/libexec/turboacc-hnat-wan --watch
+	procd_set_param respawn 3600 5 5
+	procd_close_instance
+}

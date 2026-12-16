@@ -126,6 +126,10 @@ return view.extend({
 					E('td', { 'id': 'fastpath_state' }, E('em', {}, _('Collecting data...')))
 				]),
 				E('tr', {}, [
+					E('td', { 'class': 'tdLeft' }, _('HNAT WAN device')),
+					E('td', { 'id': 'hnat_wan_state' }, E('em', {}, _('Collecting data...')))
+				]),
+				E('tr', {}, [
 					E('td', { 'class': 'tdLeft' }, _('Full Cone NAT')),
 					E('td', { 'id': 'fullcone_state' }, E('em', {}, _('Collecting data...')))
 				]),
@@ -176,6 +180,22 @@ return view.extend({
 					if (el) {
 						L.dom.content(el, renderStatusItem(res[i]));
 					}
+				}
+
+				/* HNAT WAN binding */
+				let wan_el = document.getElementById('hnat_wan_state');
+				if (wan_el) {
+					let fp = res[0] || {};
+
+					if (!fp.type || fp.type.indexOf('MediaTek HNAT') !== 0)
+						L.dom.content(wan_el, E('em', {}, '—'));
+					else if (!fp.wan)
+						L.dom.content(wan_el, E('em', { 'style': 'color:red; font-weight:bold' }, _('Not bound')));
+					else if (fp.wan_up)
+						L.dom.content(wan_el, E('em', { 'style': 'color:green; font-weight:bold' }, fp.wan));
+					else
+						L.dom.content(wan_el, E('em', { 'style': 'color:#ff9800; font-weight:bold' },
+							fp.wan + ' (' + _('no carrier') + ')'));
 				}
 
 				if (has_ppe) {

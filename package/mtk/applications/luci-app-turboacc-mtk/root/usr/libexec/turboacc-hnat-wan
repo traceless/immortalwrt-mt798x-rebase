@@ -2,7 +2,16 @@
 # 让 MTK HNAT 的 WAN 绑定跟随真实上行：
 #   蜂窝/USB 上行（usb*、wwan*）需显式改写绑定；
 #   以太网、PPPoE 上行则回退到 DTS 的 mtketh-wan（物理 WAN 口）。
-# 由 /etc/init.d/turboacc 与 /etc/hotplug.d/iface/99-turboacc-hnat-wan 调用。
+# 由 /etc/init.d/turboacc、/etc/init.d/turboacc-hnat-wan（--watch 模式）
+# 与 /etc/hotplug.d/iface/99-turboacc-hnat-wan 调用。
+
+# 看门狗模式：每 60 秒校验一次，防止模组重播后绑定漂移
+if [ "$1" = "--watch" ]; then
+	while :; do
+		sleep 60
+		"$0" >"/dev/null" 2>&1
+	done
+fi
 
 [ "$(uci -q get turboacc.config.fastpath)" = "mediatek_hnat" ] || exit 0
 
@@ -26,4 +35,7 @@ esac
 [ -e "/sys/class/net/$target" ] || exit 0
 
 cur="$(sed -n 1p "$hnat_if" 2>/dev/null)"
-[ "$cur" = "$target" ] || echo "$target" > "$hnat_if"
+[ "$cur" = "$target" ] && exit 0
+
+echo "$target" > "$hnat_if"
+logger -t turboacc-hnat "WAN binding changed: ${cur:-none} -> $target"
