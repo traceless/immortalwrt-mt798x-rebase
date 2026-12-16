@@ -18,7 +18,9 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  *
  * Basic rules:
- *  - Never write Wi-Fi/USB/virtual device names into HNAT.
+ *  - Never write Wi-Fi/virtual device names into HNAT.
+ *  - Exception: a cellular/USB WAN (usb or wwan device) is accepted when it
+ *    carries the IPv4 default route, because the DTS WAN port may be unplugged.
  *  - Only accept endpoints on MTK GMACs:
  *      (1) GMAC root netdev: of_node compatible contains "mediatek,eth-mac"
  *      (2) Switch (DSA-like) user port netdev:
@@ -140,13 +142,22 @@ all_lan_eps = uniq(all_lan_eps);
 log.debug(`eps: wan = ${wan_eps}, lan = ${all_lan_eps}`);
 
 /* WAN selection:
- * Prefer PHY root > switch port > any GMAC root.
+ * Cellular/USB uplink first: the DTS WAN (eth1) is often unplugged and
+ * usb0/wwan* never appears in the zone endpoints, so binding to it breaks
+ * all forwarded traffic.
+ * Otherwise: prefer PHY root > switch port > any GMAC root.
  * If WAN cannot be resolved (e.g. NAT on apcli0/apclix0), do NOT touch WAN
  */
 let wan_gmacs = filter(wan_eps, dev => index(roots, dev) >= 0);
 let wan_phys = filter(wan_gmacs, sysnet.has_phy);
 let wan_ports = filter(wan_eps, dev => sysnet.is_switch_port_on_gmac(dev, roots));
-let wan_name = wan_phys[0] || wan_ports[0] || wan_gmacs[0] || null;
+let route_dev = sysnet.get_default_route_dev();
+let wan_cellular = (route_dev && match(route_dev, /^(usb|wwan)/) && sysnet.dev_exist(route_dev)) ? route_dev : null;
+
+if (wan_cellular)
+	log.info(`wan: cellular uplink ${wan_cellular} found on default route, overriding GMAC detection`);
+
+let wan_name = wan_cellular || wan_phys[0] || wan_ports[0] || wan_gmacs[0] || null;
 
 /* LAN selection:
  * Prefer a switch prefix (or port name), otherwise a GMAC root in the primary source.

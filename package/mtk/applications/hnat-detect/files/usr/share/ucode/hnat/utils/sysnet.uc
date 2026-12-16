@@ -194,3 +194,35 @@ export function get_switch_prefix(port, roots) {
 
     return pref;
 };
+
+/*
+ * Return the device carrying the IPv4 default route (lowest metric),
+ * e.g. "usb0" for a cellular/USB uplink. Used to keep HNAT's WAN
+ * binding on the real uplink instead of an unplugged physical GMAC.
+ */
+export function get_default_route_dev() {
+    let raw = fs.readfile('/proc/net/route');
+    if (!raw)
+        return null;
+
+    let dev = null, best = null;
+
+    for (let line in split(raw, '\n')) {
+        let f = split(trim(line), /\s+/);
+
+        /* Iface Destination Gateway Flags RefCnt Use Metric Mask ... */
+        if (length(f) < 8 || f[1] != '00000000')
+            continue;
+
+        let metric = int(f[6]);
+        if (metric == null)
+            continue;
+
+        if (best == null || metric < best) {
+            best = metric;
+            dev = f[0];
+        }
+    }
+
+    return dev;
+};
