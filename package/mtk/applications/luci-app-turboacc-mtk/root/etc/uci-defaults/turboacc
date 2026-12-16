@@ -50,6 +50,16 @@ uci -q commit "turboacc"
 # HNAT WAN 绑定看门狗（USB/蜂窝上行场景）
 [ -x /etc/init.d/turboacc-hnat-wan ] && /etc/init.d/turboacc-hnat-wan enable
 
+# hnat-detect 会在每次 fw4 reload 时把绑定改写为物理 WAN，这里在其后立即纠正
+uci -q batch <<-EOF >"/dev/null"
+	delete firewall.turboacc_hnat_wan
+	set firewall.turboacc_hnat_wan=include
+	set firewall.turboacc_hnat_wan.type='script'
+	set firewall.turboacc_hnat_wan.path='/usr/share/turboacc/turboacc-hnat-wan.sh'
+	set firewall.turboacc_hnat_wan.reload='1'
+	commit firewall
+EOF
+
 uci -q batch <<-EOF >"/dev/null"
 	delete ucitrack.@turboacc[-1]
 	add ucitrack turboacc
